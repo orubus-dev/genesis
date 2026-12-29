@@ -165,6 +165,7 @@ def test_ingestion_creates_unverified_claim_candidates_and_review_is_explicit(tm
     assert runtime.research.list_claims("pending") != [reviewed]
 
 def test_brave_search_adapter_uses_configured_secret_without_returning_it(monkeypatch):
+    _public_dns(monkeypatch)
     monkeypatch.setenv("GENESIS_BRAVE_SEARCH_API_KEY", "test-secret-token")
     captured = {}
     payload = json.dumps({"web": {"results": [

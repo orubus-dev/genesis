@@ -246,7 +246,14 @@ class TaskExecutor:
         try:
             while True:
                 if parent.poll(0.1):
-                    message = json.loads(parent.recv())
+                    # poll() also reports a closed pipe if the worker has exited.
+                    try:
+                        payload = parent.recv()
+                    except EOFError as exc:
+                        raise RuntimeError(
+                            f"action {action!r} worker exited without returning a result"
+                        ) from exc
+                    message = json.loads(payload)
                     process.join(timeout=2)
                     if process.is_alive():
                         process.terminate()
